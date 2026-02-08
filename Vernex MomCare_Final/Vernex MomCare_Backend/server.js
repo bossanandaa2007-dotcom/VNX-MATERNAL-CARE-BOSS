@@ -1,0 +1,45 @@
+const express = require("express");
+const cors = require("cors");
+require("dotenv").config();
+
+const connectDB = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
+const aiRoutes = require("./routes/aiRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
+const diaryRoutes = require("./routes/diaryRoutes");
+
+const app = express();
+
+// 1) Connect DB
+connectDB();
+
+// 2) Middleware
+app.use(
+  cors({
+    origin: ["http://localhost:5173", "http://localhost:8080"],
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  })
+);
+app.use(express.json({ limit: "5mb" }));
+
+// 3) Routes
+app.get("/", (req, res) => {
+  res.send("VNX MomCare Backend is running 🚀");
+});
+
+app.use("/api/auth", authRoutes);
+app.use("/api/ai", aiRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/diary", diaryRoutes);
+
+// 4) 404 handler (optional but good)
+app.use((req, res) => {
+  res.status(404).json({ error: "Route not found" });
+});
+
+// 5) Start server
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
